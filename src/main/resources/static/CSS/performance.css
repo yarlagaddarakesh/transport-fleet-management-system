@@ -1,0 +1,12 @@
+/* Custom styles for performance page charts */
+.performance-bar { margin: 20px 0; }
+.bar-container { height: 120px; width: 60px; margin: 0 auto; background-color: #f8f9fa; border: 2px solid #dee2e6; border-radius: 8px; display: flex; align-items: end; padding: 4px; }
+.bar { width: 100%; background-color: #007bff; border-radius: 4px; transition: height 0.3s ease; }
+.bar-value { text-align: center; font-weight: bold; font-size: 1.2rem; color: #495057; margin-top: 10px; }
+.month-bar-container { height: 100px; width: 40px; margin: 10px auto; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; display: flex; align-items: end; padding: 2px; }
+.month-bar { width: 100%; border-radius: 2px; transition: height 0.3s ease; }
+.month-label { font-weight: bold; color: #6c757d; margin-bottom: 5px; }
+.month-value { font-weight: bold; color: #495057; margin-top: 5px; font-size: 0.9rem; }
+.status-bar-container { height: 20px; background-color: #f8f9fa; border-radius: 10px; overflow: hidden; }
+.status-bar { height: 100%; border-radius: 10px; transition: width 0.3s ease; }
+.status-item { padding: 10px 0; }

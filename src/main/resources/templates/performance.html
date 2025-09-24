@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Analysis - TFMS</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+	rel="stylesheet">
+<link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom fixed-top">
+		<div class="container-fluid">
+			<a class="navbar-brand" th:href="@{/dashboard}"> <i class="fas fa-truck"></i>
+				TFMS
+			</a>
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#navbarNav">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarNav">
+				<ul class="navbar-nav me-auto">
+					<li class="nav-item"><a class="nav-link" th:href="@{/dashboard}"><i
+							class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+					<li class="nav-item"><a class="nav-link"
+						th:href="@{/vehicles}"><i class="fas fa-car"></i> Vehicles</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/trips}"><i
+							class="fas fa-route"></i> Trips</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/fuel}"><i
+							class="fas fa-gas-pump"></i> Fuel</a></li>
+					<li class="nav-item"><a class="nav-link"
+						th:href="@{/maintenance}"><i class="fas fa-wrench"></i>
+							Maintenance</a></li>
+					<li class="nav-item"><a class="nav-link active"
+						th:href="@{/performance}"><i class="fas fa-chart-line"></i>
+							Performance</a></li>
+				</ul>
+				<ul class="navbar-nav">
+					<li class="nav-item dropdown"><a
+						class="nav-link dropdown-toggle" href="#" id="navbarDropdown"
+						role="button" data-bs-toggle="dropdown"> <i
+							class="fas fa-user"></i> Admin
+					</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" th:href="@{/logout}"><i
+									class="fas fa-sign-out-alt"></i> Logout</a></li>
+						</ul></li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<main class="main-content">
+		<div class="container-fluid">
+			<div class="row mb-4">
+				<div class="col-12 bg-light p-3 rounded-3 border">
+					<h2 class="h4 mb-0">Performance Analysis</h2>
+				</div>
+			</div>
+
+			<div class="row mb-4">
+				<div class="col-lg-4 order-lg-2">
+					<div class="card shadow-sm">
+						<div class="card-header py-3">
+							<h6 class="m-0 font-weight-bold text-primary">
+								<i th:if="${newReport.performanceId == 0}" class="fas fa-plus"></i>
+								<i th:if="${newReport.performanceId != 0}" class="fas fa-edit"></i>
+								<span
+									th:text="${newReport.performanceId == 0} ? 'Generate Performance Report' : 'Edit Performance Report'"></span>
+							</h6>
+						</div>
+						<div class="card-body">
+							<form th:action="@{/performance/generate-report}" th:object="${newReport}"
+								method="post">
+								<input type="hidden" th:field="*{performanceId}" />
+								<div class="row g-3">
+									<div class="col-md-12">
+										<label class="form-label">Report Type *</label> <select
+											class="form-select" th:field="*{reportType}"
+											id="reportTypeSelect" required>
+											<option value="">Select Report Type...</option>
+											<option value="All reports">All reports</option>
+											<option value="Fuel report">Fuel report</option>
+											<option value="Trips report">Trips report</option>
+											<option value="Maintenance report">Maintenance report</option>
+										</select>
+									</div>
+
+									<div class="col-md-12" id="vehicleSelectContainer">
+										<label class="form-label">Vehicle</label> <select
+											class="form-select" th:field="*{vehicle}" id="vehicleSelect">
+											<option value="">Select a vehicle...</option>
+
+											<option th:each="v : ${allVehicles}"
+												th:value="${v.vehicleId}" th:text="${v.registrationNumber}">
+											</option>
+										</select>
+									</div>
+
+
+
+									<div class="col-12">
+										<label class="form-label">Description *</label>
+										<textarea class="form-control" th:field="*{description}"
+											rows="3" required></textarea>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label">Start Date *</label> <input
+											type="date" class="form-control" th:field="*{startDate}"
+											required>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label">End Date *</label> <input
+											type="date" class="form-control" th:field="*{endDate}"
+											required>
+									</div>
+									<div class="col-12 text-end">
+										<button type="submit" class="btn btn-primary">
+											<i class="fas fa-file-pdf"></i> Generate Report
+										</button>
+										<a th:href="@{/performance}" class="btn btn-secondary">Cancel</a>
+									</div>
+								</div>
+							</form>
+							<div id="pdfDownloadLink" class="mt-3 text-center d-none">
+								<a href="#" class="btn btn-info" target="_blank"><i class="fas fa-file-pdf"></i> Download Report PDF</a>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-8 order-lg-1">
+					<div class="card shadow">
+						<div class="card-header py-3">
+							<h6 class="m-0 font-weight-bold text-primary">
+								<i class="fas fa-file-alt"></i> Generated Reports
+							</h6>
+						</div>
+						<div class="card-body">
+							<div class="table-responsive">
+								<table class="table table-bordered table-hover"
+									id="reportsTable">
+									<thead>
+										<tr>
+											<th>Report Type</th>
+											<th>Vehicle</th>
+											<th>Description</th>
+											<th>Date Range</th>
+											<th>Generated On</th>
+											<th>Actions</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr th:each="report : ${reports}">
+											<td th:text="${report.reportType}">Fleet Overview</td>
+											<td
+												th:text="${report.vehicle != null ? report.vehicle.registrationNumber : 'N/A'}"></td>
+											<td th:text="${report.description}">Quarterly review...</td>
+											<td
+												th:text="${#dates.format(report.startDate, 'dd-MMM-yy')} + ' to ' + ${#dates.format(report.endDate, 'dd-MMM-yy')}"></td>
+											<td
+												th:text="${#dates.format(report.generatedOn, 'dd-MMM-yy HH:mm')}"></td>
+											<td><a
+												th:href="@{/performance/download/{id}(id=${report.performanceId})}"
+												class="btn btn-info btn-sm" target="_blank"> <i
+													class="fas fa-file-pdf"></i> Download PDF
+											</a></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Removed Vehicle Status and Task Completion Sections -->
+
+		</div>
+	</main>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script th:src="@{/assets/js/dashboard.js}"></script>
+	<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const reportTypeSelect = document.getElementById('reportTypeSelect');
+            const vehicleSelectContainer = document.getElementById('vehicleSelectContainer');
+            
+            function toggleVehicleSelect() {
+                // For the new report types (Fuel, Trips, Maintenance), vehicle selection is always relevant.
+                // If you had a 'Fleet Overview' or similar where no single vehicle is selected, you'd add more conditions.
+                if (reportTypeSelect.value === 'All reports') {
+                    vehicleSelectContainer.style.display = 'none';
+                    // Reset selected vehicle when not visible
+                    vehicleSelectContainer.querySelector('select').value = ''; 
+                } else if (reportTypeSelect.value === 'Fuel report' || reportTypeSelect.value === 'Trips report' || reportTypeSelect.value === 'Maintenance report') {
+                    vehicleSelectContainer.style.display = 'block';
+                } else {
+                    vehicleSelectContainer.style.display = 'none';
+                    // Reset selected vehicle when not visible
+                    vehicleSelectContainer.querySelector('select').value = ''; 
+                }
+            }
+
+            toggleVehicleSelect(); // Initial call to set visibility
+            reportTypeSelect.addEventListener('change', toggleVehicleSelect);
+        });
+    </script>
+</body>
+</html>

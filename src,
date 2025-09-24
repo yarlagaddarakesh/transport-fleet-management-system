@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transportation Fleet Management System</title>
+<!-- Bootstrap CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<!-- Font Awesome -->
+<link
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+	rel="stylesheet">
+<!-- Custom CSS -->
+<link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+	<!-- Navigation -->
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+		<div class="container-fluid">
+			<a class="navbar-brand" href="/"> <i class="fas fa-truck"></i>
+				TFMS
+			</a>
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#navbarNav">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarNav">
+				<ul class="navbar-nav me-auto">
+					<li class="nav-item"><a class="nav-link active" href="/">
+							<i class="fas fa-tachometer-alt"></i> Dashboard
+					</a></li>
+					<li class="nav-item"><a class="nav-link" href="/vehicles">
+							<i class="fas fa-car"></i> Vehicles
+					</a></li>
+					<li class="nav-item"><a class="nav-link" href="/trips"> <i
+							class="fas fa-route"></i> Trips
+					</a></li>
+					<li class="nav-item"><a class="nav-link" href="/fuel"> <i
+							class="fas fa-gas-pump"></i> Fuel
+					</a></li>
+					<li class="nav-item"><a class="nav-link" href="/maintenance">
+							<i class="fas fa-wrench"></i> Maintenance
+					</a></li>
+					<li class="nav-item"><a class="nav-link" href="/performance">
+							<i class="fas fa-chart-line"></i> Performance
+					</a></li>
+				</ul>
+				<ul class="navbar-nav">
+					<li class="nav-item dropdown"><a
+						class="nav-link dropdown-toggle" href="#" id="navbarDropdown"
+						role="button" data-bs-toggle="dropdown"> <i
+							class="fas fa-user"></i> Admin
+					</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" href="/login"
+								onclick="logout()"><i class="fas fa-sign-out-alt"></i>
+									Logout</a></li>
+						</ul></li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Main Content -->
+	<main class="main-content">
+		<div class="container-fluid">
+			<div class="row mb-4">
+				<div class="col-12">
+					<h1 class="h3 mb-3">Fleet Management Dashboard</h1>
+					<p class="text-muted">Live overview of your fleet operations.</p>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-lg-6 col-md-12 mb-4">
+					<div class="card shadow">
+						<div
+							class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+							<h6 class="m-0 font-weight-bold text-primary">
+								<i class="fas fa-car"></i> Vehicle Management
+							</h6>
+							<a th:href="@{/vehicles}" class="btn btn-primary btn-sm">View
+								All</a>
+						</div>
+						<div class="card-body">
+							<p class="text-muted">Manage your fleet vehicles, track
+								status, and monitor capacity.</p>
+							<div class="row">
+								<div class="col-6">
+									<small class="text-success fw-bold"
+										th:text="'Available: ' + ${stats.availableVehicles}"></small>
+								</div>
+								<div class="col-6">
+									<small class="text-danger fw-bold"
+										th:text="'In Use: ' + ${stats.inUseVehicles}"></small>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-6 col-md-12 mb-4">
+					<div class="card shadow">
+						<div
+							class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+							<h6 class="m-0 font-weight-bold text-primary">
+								<i class="fas fa-route"></i> Trip Scheduling
+							</h6>
+							<a th:href="@{/trips}" class="btn btn-primary btn-sm">View
+								All</a>
+						</div>
+						<div class="card-body">
+							<p class="text-muted">Schedule trips, assign drivers, and
+								manage routes efficiently.</p>
+							<div class="row">
+								<div class="col-6">
+									<small class="text-info fw-bold"
+										th:text="'Today\'s Trips: ' + ${stats.todaysTrips}"></small>
+								</div>
+								
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-12">
+					<div class="card shadow mb-4">
+						<div class="card shadow mb-4">
+							<div class="card-header py-3">
+								<h6 class="m-0 font-weight-bold text-primary">
+									<i class="fas fa-clock"></i> Recent Activity
+								</h6>
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table table-hover" id="recentActivityTable">
+										<thead>
+											<tr>
+												<th>Date & Time</th>
+												<th>Activity</th>
+												<th>Vehicle</th>
+												<th>Status</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="trip : ${recentTrips}">
+												<td
+													th:text="${#dates.format(trip.startTime, 'dd-MMM-yyyy HH:mm')}"></td>
+												<td>New Trip Scheduled</td>
+												<td th:text="${trip.vehicle.registrationNumber}"></td>
+												<td><span class="badge bg-primary">Scheduled</span></td>
+											</tr>
+											<tr th:each="maint : ${recentMaintenance}">
+												<td
+													th:text="${#dates.format(maint.scheduledDate, 'dd-MMM-yyyy')}"></td>
+												<td>Maintenance Scheduled</td>
+												<td th:text="${maint.vehicle.registrationNumber}"></td>
+												<td><span class="badge bg-warning"
+													th:text="${maint.status}"></span></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<!-- Bootstrap JS -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- jQuery -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<!-- Custom JS -->
+	<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Management - TFMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container-fluid">
+			<a class="navbar-brand" th:href="@{/dashboard}"> <i class="fas fa-truck"></i> TFMS</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarNav">
+				<ul class="navbar-nav me-auto">
+					<li class="nav-item"><a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+					<li class="nav-item"><a class="nav-link active" th:href="@{/vehicles}"><i class="fas fa-car"></i> Vehicles</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/trips}"><i class="fas fa-route"></i> Trips</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/fuel}"><i class="fas fa-gas-pump"></i> Fuel</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/maintenance}"><i class="fas fa-wrench"></i> Maintenance</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/performance}"><i class="fas fa-chart-line"></i> Performance</a></li>
+				</ul>
+				<ul class="navbar-nav">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+							<i class="fas fa-user"></i> Admin
+						</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+						</ul>
+					</li>
+				</ul>
+			</div>
+		</div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12 bg-light p-3 rounded-3 border">
+                    <h2 class="h4 mb-0">Vehicle Management</h2>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8 order-md-1">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list"></i> Vehicle List</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Registration</th>
+                                            <th>Capacity (Tons)</th>
+                                            <th>Status</th>
+                                            <th>Last Serviced</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="vehicle : ${vehicles}">
+                                            <td th:text="${vehicle.registrationNumber}">TS01AB1234</td>
+                                            <td th:text="${vehicle.capacity}">1000</td>
+                                            <td>
+                                                 <span th:text="${vehicle.status}" 
+                                                      th:classappend="${vehicle.status == 'Available'} ? 'badge bg-success' : (${vehicle.status == 'In Use'} ? 'badge bg-warning' : 'badge bg-secondary')">
+                                                    Available
+                                                </span>
+                                            </td>
+                                            <td th:text="${vehicle.lastServicedDate != null ? #dates.format(vehicle.lastServicedDate, 'dd-MMM-yyyy') : 'N/A'}">10-Sep-2025</td>
+                                            <td>
+                                                <a th:href="@{/vehicles/edit/{id}(id=${vehicle.vehicleId})}" class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form th:action="@{/vehicles/delete/{id}(id=${vehicle.vehicleId})}" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 order-md-2">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i th:if="${newVehicle.vehicleId == null}" class="fas fa-plus"></i>
+                                <i th:if="${newVehicle.vehicleId != null}" class="fas fa-edit"></i>
+                                <span th:text="${newVehicle.vehicleId == null} ? 'Add New Vehicle' : 'Edit Vehicle'">Add New Vehicle</span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/vehicles/add}" th:object="${newVehicle}" method="post">
+                                <input type="hidden" th:field="*{vehicleId}">
+
+                                <div class="mb-3">
+                                    <label class="form-label">Registration Number *</label>
+                                    <input type="text" class="form-control" th:field="*{registrationNumber}" required>
+                                    <div class="text-danger" th:if="${#fields.hasErrors('registrationNumber')}" th:errors="*{registrationNumber}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Capacity (Tons) *</label>
+                                    <input type="number" class="form-control" th:field="*{capacity}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Status *</label>
+                                    <select class="form-select" th:field="*{status}" required>
+                                        <option value="Available">Available</option>
+                                        <option value="In Use">In Use</option>
+                                        <option value="Maintenance">Maintenance</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Last Serviced Date</label>
+                                    <input type="date" class="form-control" th:field="*{lastServicedDate}">
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Vehicle</button>
+                                    <a th:href="@{/vehicles}" class="btn btn-secondary mt-2">Cancel Edit</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</body>
+</html>

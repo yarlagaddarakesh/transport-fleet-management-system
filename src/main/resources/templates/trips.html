@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Management - TFMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/dashboard}"> <i class="fas fa-truck"></i> TFMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/vehicles}"><i class="fas fa-car"></i> Vehicles</a></li>
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/trips}"><i class="fas fa-route"></i> Trips</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/fuel}"><i class="fas fa-gas-pump"></i> Fuel</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/maintenance}"><i class="fas fa-wrench"></i> Maintenance</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/performance}"><i class="fas fa-chart-line"></i> Performance</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu">
+							<li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+   <main class="main-content">
+        <div class="container-fluid">
+            <div class="row mb-4">
+				<div class="col-12 bg-light p-3 rounded-3 border"><h2 class="h4 mb-0">Trip Management</h2></div>
+			</div>
+
+            <div class="row">
+                <div class="col-md-4 order-md-2">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i th:if="${newTrip.tripId == 0}" class="fas fa-plus"></i>
+                                <i th:if="${newTrip.tripId != 0}" class="fas fa-edit"></i>
+                                <span th:text="${newTrip.tripId == 0} ? 'Add New Trip' : 'Edit Trip'"></span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/trips/add}" th:object="${newTrip}" method="post">
+                                <input type="hidden" th:field="*{tripId}"/>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Vehicle *</label>
+                                        <select class="form-select" th:field="*{vehicle}" required>
+                                            <option value="">Select Vehicle...</option>
+                                            <option th:each="vehicleOpt : ${allVehicles}"
+                                                    th:value="${vehicleOpt.vehicleId}"
+                                                    th:text="${vehicleOpt.registrationNumber}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Driver ID *</label>
+                                        <input type="number" class="form-control" th:field="*{driverId}" required>
+                                        <div class="text-danger" th:if="${#fields.hasErrors('driverId')}" th:errors="*{driverId}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Start Location *</label>
+                                        <input type="text" class="form-control" th:field="*{startLocation}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">End Location *</label>
+                                        <input type="text" class="form-control" th:field="*{endLocation}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Start Time *</label>
+                                        <input type="datetime-local" class="form-control" th:field="*{startTime}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">End Time (Optional)</label>
+                                        <input type="datetime-local" class="form-control" th:field="*{endTime}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status *</label>
+                                        <select class="form-select" th:field="*{status}" required>
+                                            <option value="Scheduled">Scheduled</option>
+                                            <option value="On Progress">On Progress</option>
+                                            <option value="Completed">Completed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <a th:href="@{/trips}" class="btn btn-secondary">Cancel</a>
+                                         <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Trip</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>            
+                <div class="col-md-8 order-md-1">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list"></i> Trip List</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="tripsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Vehicle Reg.</th>
+                                            <th>Driver ID</th>
+                                            <th>Start Location</th>
+                                            <th>End Location</th>
+                                            <th>Start Time</th>
+                                            <th>End Time</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="trip : ${trips}">
+                                            <td th:text="${trip.vehicle.registrationNumber}">TS01AB1234</td>
+                                            <td th:text="${trip.driverId}">101</td>
+                                            <td th:text="${trip.startLocation}">Hyderabad</td>
+                                            <td th:text="${trip.endLocation}">Bangalore</td>
+                                            <td th:text="${#dates.format(trip.startTime, 'dd-MMM HH:mm')}">10-Sep 14:30</td>
+                                            <td th:text="${trip.endTime != null ? #dates.format(trip.endTime, 'dd-MMM HH:mm') : 'N/A'}">10-Sep 14:30</td>
+                                            <td>
+                                                <span th:text="${trip.status}"
+                                                      th:classappend="${trip.status == 'Completed'} ? 'badge bg-success' : (${trip.status == 'On Progress'} ? 'badge bg-warning' : 'badge bg-primary')">
+                                                    Scheduled
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a th:href="@{/trips/edit/{id}(id=${trip.tripId})}" class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                               
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script th:src="@{/assets/js/dashboard.js}"></script>
+</body>
+</html>

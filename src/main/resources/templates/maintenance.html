@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Maintenance Management - TFMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/dashboard}"> <i class="fas fa-truck"></i> TFMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/vehicles"><i class="fas fa-car"></i> Vehicles</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/trips"><i class="fas fa-route"></i> Trips</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/fuel"><i class="fas fa-gas-pump"></i> Fuel</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/maintenance"><i class="fas fa-wrench"></i> Maintenance</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/performance"><i class="fas fa-chart-line"></i> Performance</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="row mb-4">
+				<div class="col-12 bg-light p-3 rounded-3 border"><h2 class="h4 mb-0">Maintenance Management</h2></div>
+			</div>
+
+            <div class="row">
+                <div class="col-md-4 order-md-2">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i th:if="${newMaintenanceRecord.maintenanceId == 0}" class="fas fa-plus"></i>
+                                <i th:if="${newMaintenanceRecord.maintenanceId != 0}" class="fas fa-edit"></i>
+                                <span th:text="${newMaintenanceRecord.maintenanceId == 0} ? 'Schedule Maintenance' : 'Edit Maintenance Record'"></span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/maintenance/add}" th:object="${newMaintenanceRecord}" method="post">
+                                <input type="hidden" th:field="*{maintenanceId}"/>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Vehicle *</label>
+                                    <select class="form-select" th:field="*{vehicle}" required>
+                                        <option value="">Select Vehicle</option>
+                                        <option th:each="v : ${allVehicles}"
+                                                th:value="${v.vehicleId}"
+                                                th:text="${v.registrationNumber}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Description *</label>
+                                    <textarea class="form-control" th:field="*{description}" rows="3" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Scheduled Date *</label>
+                                    <input type="date" class="form-control" th:field="*{scheduledDate}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Status *</label>
+                                    <select class="form-select" th:field="*{status}" required>
+                                        <option value="Scheduled">Scheduled</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a th:href="@{/maintenance}" class="btn btn-secondary me-md-2">Cancel</a>
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Record</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8 order-md-1">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list"></i> Maintenance Records</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Vehicle Reg.</th>
+                                            <th>Description</th>
+                                            <th>Scheduled Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="record : ${maintenanceRecords}">
+                                            <td th:text="${record.vehicle.registrationNumber}">TS09AB1234</td>
+                                            <td th:text="${record.description}">Oil Change</td>
+                                            <td th:text="${#dates.format(record.scheduledDate, 'dd-MMM-yyyy')}">09-Sep-2025</td>
+                                            <td>
+                                                <span th:text="${record.status}"
+                                                      th:classappend="${record.status == 'Completed'} ? 'badge bg-success' : 'badge bg-primary'">
+                                                    Scheduled
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a th:href="@{/maintenance/edit/{id}(id=${record.maintenanceId})}" class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
